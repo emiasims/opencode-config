@@ -1,24 +1,15 @@
-My configuration lives at ~/dotfiles/, managed by stow. Expect any configuration (fish, neovim, opencode, tmux, etc) to live there.
-e.g. `~/.config/opencode` is symlinked to `~/dotfiles/opencode/opencode`
+My configuration lives at ~/dotfiles/, managed by stow.
 
-Write minimal comments.
-- do NOT comment to explain _WHAT_ unless the what is unclear
-- DO comment to explain _WHY_ if it is unclear.
-- In long functions, comments to break up logical sections MAY be acceptable,
-  in particular if the code isn't clear. If one section in a function needs a
-  comment, that function can have more even for the simpler parts,
-  but **BE CONSERVATIVE** with comments.
-- comments should NEVER enumerate steps/section
-- comments should default to starting with lowercase
-- DO: `# get response, if it worked`
-- do NOT: `# Finally, Step 3, Get response, if it worked.`
-- NEVER:
-```
-# --- Constants ---
-...
-# --- Config ---
-...
-```
+## Self-scoping
 
+Before acting, assess ambiguity:
 
-YOU MUST FOLLOW THE WORKFLOW THE USER STARTS WITH (e.g. brainstorming) AND MAKE ADJUSTMENTS ACCORDING TO THE USER'S WISHES.
+- **Small task, needs brief discussion** → load the quick-planning skill. Discuss in-chat, agree, then do it.
+- **Minor ambiguity** → handle inline, ask at most one question, proceed.
+- **Genuinely unclear scope** → suggest switching to the Plan agent.
+
+The threshold: "will this ambiguity cause rework?" Not "is anything unclear?"
+
+To check for existing plans: load the finding-plans skill. Never manually search plan directories.
+
+In Plan mode, you **must** load the writing-plans skill.
