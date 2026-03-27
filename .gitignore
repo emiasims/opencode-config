@@ -3,3 +3,4 @@ bun.lock
 !opencode.json
 package-lock.json
 .osgrep
+opencode/
