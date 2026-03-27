@@ -9,7 +9,7 @@ description: Use when creating or editing OpenCode custom tool definitions -- th
 
 ## What Custom Tools Are
 
-A custom tool is a function the LLM can call during conversations, alongside built-in tools like `read`, `write`, `bash`. Defined as TypeScript/JavaScript files, but the tool can invoke scripts in any language.
+A custom tool is a function the LLM can call during conversations, alongside built-in tools like `read`, `write`, `bash`. Defined as TypeScript/JavaScript, but `execute` can shell out to any language.
 
 ## File Location
 
@@ -38,9 +38,9 @@ export default tool({
 
 | Field | Purpose |
 |---|---|
-| `description` | What the tool does. The LLM reads this to decide when to call it. Be specific. |
-| `args` | Zod schema (`tool.schema` or import `z` from `"zod"`). Each arg needs `.describe()`. |
-| `execute(args, context)` | The function body. Return a string or value. |
+| `description` | The LLM reads this to decide when to call the tool. Vague descriptions cause wrong invocations or missed invocations. |
+| `args` | Zod schema (`tool.schema` or import `z` from `"zod"`). Every arg needs `.describe()` — without it the LLM guesses what to pass. |
+| `execute(args, context)` | The function body. Return a string. |
 
 ## Context Object
 
@@ -51,10 +51,10 @@ export default tool({
 | `context.agent` | Current agent name |
 | `context.sessionID` | Session ID |
 | `context.messageID` | Message ID |
-| `context.directory` | Session working directory |
+| `context.directory` | Session working directory (CWD) |
 | `context.worktree` | Git worktree root |
 
-Use `context.directory` for the CWD, `context.worktree` for the repo root.
+**`directory` vs. `worktree`:** Use `context.directory` for paths relative to where the user is working. Use `context.worktree` for paths relative to the repo root (e.g. scripts bundled with the tool).
 
 ## Multiple Tools Per File
 
@@ -82,7 +82,7 @@ export const add = tool({
 
 ## Calling Other Languages
 
-The definition is always TypeScript/JavaScript, but execution can shell out:
+The definition file must be TypeScript/JavaScript. Shell out from `execute` for other languages:
 
 ```typescript
 import { tool } from "@opencode-ai/plugin"
@@ -101,10 +101,19 @@ export default tool({
 })
 ```
 
-## Guidelines
+## Common Mistakes
 
-- **Description matters.** The LLM uses it to decide when to call the tool. Vague descriptions lead to wrong invocations.
-- **Arg descriptions matter.** Each `.describe()` tells the LLM what to pass. Skip it and the LLM guesses.
-- **Handle errors explicitly.** Return useful error messages instead of throwing bare exceptions.
-- **Name collisions.** A custom tool with the same name as a built-in tool replaces it. Prefer unique names unless you intend to override. Use [permissions](https://opencode.ai/docs/permissions/) to disable built-ins instead.
-- **Permissions.** Custom tools can be controlled via the same permission system as built-ins (`allow`, `deny`, `ask`).
+- **Missing `.describe()` on args.** The LLM has no way to know what a bare `tool.schema.string()` expects. Every arg needs a description.
+- **Returning objects instead of strings.** `execute` should return a string the LLM can read. Serialize structured data before returning.
+- **Accidental name collision.** A custom tool with the same name as a built-in replaces it silently. Use unique names unless you intend to override. Disable built-ins via [permissions](https://opencode.ai/docs/permissions/) instead.
+- **Mixing up `directory` and `worktree`.** `context.directory` is the user's CWD. `context.worktree` is the repo root. Using the wrong one produces wrong paths in monorepos or nested directories.
+- **Throwing bare exceptions.** Return a descriptive error string instead. A thrown exception gives the LLM a stack trace, not useful context.
+
+## Verification
+
+- [ ] `description` is specific enough for the LLM to know when to call it
+- [ ] Every arg has `.describe()` with a clear explanation
+- [ ] `execute` returns a string (not an object)
+- [ ] Error cases return descriptive messages, not thrown exceptions
+- [ ] Tool name does not collide with a built-in (unless intentional override)
+- [ ] `context.directory` vs `context.worktree` used correctly for all paths

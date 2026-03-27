@@ -15,6 +15,14 @@ description: Use when creating or editing OpenCode agent definitions -- primary 
 | Subagent | `mode: "subagent"` | `@name` mention or auto-dispatched by primary agents via Task tool | General (multi-step), Explore (read-only) |
 | Both | `mode: "all"` (default) | Either way | -- |
 
+**Choosing a mode:**
+
+- **Primary** when the agent represents a top-level workflow the user switches to (e.g. Build, Plan, Debug). Gets its own tab.
+- **Subagent** when the agent is dispatched programmatically or via `@name` and should never appear as a tab. Use for focused, scoped work (review, explore, format).
+- **All** (default) when the agent is useful both ways. Prefer an explicit choice over defaulting to `all` — most agents are clearly one or the other.
+
+Ask if unsure.
+
 ## File Format
 
 Default to markdown agent files. Place them in:
@@ -52,7 +60,7 @@ Provide constructive feedback. Do not make changes directly.
 
 | Field | Required | Notes |
 |---|---|---|
-| `description` | yes | What the agent does and when to use it. Models use this to decide invocation. |
+| `description` | yes | What the agent does and when to invoke it. Models use this to decide dispatch — state purpose and triggers, not internal workflow. |
 | `mode` | no | `"primary"`, `"subagent"`, or `"all"` (default) |
 | `model` | no | `provider/model-id`. Primary agents use global default; subagents inherit from invoking agent. |
 | `temperature` | no | 0.0-0.2 for analysis, 0.3-0.5 general, 0.6-1.0 creative |
@@ -84,13 +92,28 @@ permission:
     "internal-*": deny
 ```
 
-Last matching rule wins. Put `*` first, specific patterns after.
+**Last matching rule wins.** Put `*` first, specific patterns after. If the catch-all comes last, it overrides every specific rule above it.
 
 ## System Prompt Body
 
 The markdown body after frontmatter is the agent's system prompt.
 
-- **Role first.** One sentence: what this agent is.
-- **Focus areas.** Bullet list of what to pay attention to.
-- **Constraints.** What NOT to do + alternative.
-- Keep it short. The model is smart; don't over-explain.
+1. **Role first.** One sentence: what this agent is and does.
+2. **Focus areas.** Bullet list of what to pay attention to.
+3. **Constraints.** What NOT to do + what to do instead.
+
+## Common Mistakes
+
+- **Verbose system prompts.** The model is smart. State the role, focus, and constraints. Don't explain how to think or how tools work.
+- **Catch-all after specifics.** `"*": deny` at the end of a permission block overrides every `allow` above it. Put the catch-all first.
+- **Description summarizes behavior.** "Dispatches subagents and runs tests" tells the invoking model how the agent works internally. State what it's for: "Reviews code for quality and security issues."
+- **Defaulting to `all` without reason.** Most agents are clearly primary or subagent. Pick one. Use `all` only when the agent genuinely serves both roles.
+
+## Verification
+
+- [ ] `description` present and states purpose/triggers, not internal workflow
+- [ ] `mode` explicitly set (not left to default `all` unless intentional)
+- [ ] Permissions use catch-all `*` first, specific patterns after
+- [ ] Every `deny` permission has a rationale (comment or obvious from context)
+- [ ] System prompt body is under 20 lines
+- [ ] Every constraint in the body has an alternative ("don't X, do Y instead")

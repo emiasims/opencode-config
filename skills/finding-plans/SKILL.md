@@ -9,10 +9,7 @@ Locate and present existing plan documents so the user can resume work without r
 
 ## Plan Locations
 
-Search these directories in order. Skip any that don't exist.
-
-1. `.opencode/plans/`
-2. `~/.local/share/opencode/plans/`
+`docs/plans/` at the workspace root. This is the only location.
 
 ## Finding the Right Plan
 

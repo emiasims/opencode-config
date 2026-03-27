@@ -34,7 +34,7 @@ $ARGUMENTS
 
 | Field | Required | Notes |
 |---|---|---|
-| `description` | yes | Shown in TUI when typing `/`. Keep it short. |
+| `description` | yes | Shown in TUI when typing `/`. Keep it short — this is the only thing the user sees before invoking. |
 | `agent` | no | Which agent executes. Defaults to current. If a subagent, triggers subtask by default. |
 | `subtask` | no | `true` forces subagent invocation (runs in separate context). |
 | `model` | no | Override model for this command. |
@@ -64,9 +64,9 @@ Diff:
 $ARGUMENTS
 ```
 
-## Structure Pattern
+## Structure
 
-Follow the structure from `init.md` / `learn.md`:
+Commands are instructional documents — follow the standard skeleton from the instructions style guide:
 
 1. **Purpose** -- one-line statement of what this command does
 2. **Hard constraints** -- numbered, bolded keyword + rule
@@ -77,8 +77,26 @@ Follow the structure from `init.md` / `learn.md`:
 
 Omit sections with nothing non-obvious to say. Simple commands may only need a purpose line and `$ARGUMENTS`.
 
-## Guidelines
+## Commands vs. Skills
 
-- **Self-contained.** The command prompt should have everything the agent needs. Reference skills for heavy process, but don't depend on them for basic execution.
-- **$ARGUMENTS last.** Place it at the end so user input provides context, not instructions the agent follows before reading the command.
-- **Scope carefully.** Commands that try to do too much become unpredictable. Split into multiple commands or defer to a skill.
+Commands and skills solve different problems. Pick the right one:
+
+- **Command** when the prompt is self-contained and the user triggers it explicitly. The command body is the entire instruction.
+- **Skill** when the behavior is reusable across multiple contexts and the agent decides when to load it. Skills are loaded programmatically, not by the user.
+- **Command that loads a skill** when the user triggers the action but the heavy process lives in a skill. The command body is short and references the skill for the workflow.
+
+## Common Mistakes
+
+- **`$ARGUMENTS` not at end.** User input after the command name becomes context. If `$ARGUMENTS` appears mid-prompt, the agent reads user input as instructions before finishing the command body.
+- **Overly broad scope.** A command that tries to "analyze, refactor, test, and deploy" is unpredictable. Split into focused commands or defer to a skill for the workflow.
+- **Shell placeholders that fail silently.** `` !`git log --oneline -10` `` returns empty if not in a git repo. The command should still make sense if a shell placeholder returns nothing.
+- **Missing description.** Without it, the TUI shows the command name with no context. The user can't tell what it does.
+
+## Verification
+
+- [ ] `description` present and short enough to scan in the TUI
+- [ ] `$ARGUMENTS` is the last element in the body (if used)
+- [ ] Every shell placeholder (`` !`...` ``) is resilient to failure
+- [ ] Command body is self-contained — works without requiring a skill to be loaded
+- [ ] Scope is narrow enough that the outcome is predictable
+- [ ] Follows the standard instructional skeleton (or is simple enough to omit sections)
