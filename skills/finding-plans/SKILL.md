@@ -9,7 +9,7 @@ Locate and present existing plan documents so the user can resume work without r
 
 ## Plan Locations
 
-`docs/plans/` at the workspace root. This is the only location.
+`.opencode/plans` at the workspace root. This is the only location.
 
 ## Finding the Right Plan
 
