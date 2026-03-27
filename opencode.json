@@ -3,9 +3,7 @@
   "plugin": [
   ],
   "small_model": "opencode/kimi-k2.5",
-  "agent": {
-    "explore": {
-      "model": "opencode/claude-haiku-4-5",
-    },
-  }
+  "permission": {
+    "websearch": "allow",
+  },
 }
