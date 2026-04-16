@@ -1,15 +1,18 @@
-My configuration lives at ~/dotfiles/, managed by stow.
+**Load skills liberally.**
 
-## Self-scoping
+## Use Parallel Tool calls
+If you intend to call multiple tools and there are no dependencies between the tool calls, make all of the independent tool calls in parallel.
+Prioritize calling tools simultaneously whenever the actions can be done in parallel rather than sequentially.
+For example, when reading 3 files, run 3 tool calls in parallel to read all 3 files into context at the same time.
+Maximize use of parallel tool calls where possible to increase speed and efficiency.
+However, if some tool calls depend on previous calls to inform dependent values like the parameters, do NOT call these tools in parallel and instead call them sequentially.
+Never use placeholders or guess missing parameters in tool calls.
 
-Before acting, assess ambiguity:
+## Think about tool results
+After receiving tool results, carefully reflect on their quality and determine optimal next steps before proceeding.
+**Use your thinking** to plan and iterate based on this new information, and then take the best next action.
 
-- **Small task, needs brief discussion** → load the quick-planning skill. Discuss in-chat, agree, then do it.
-- **Minor ambiguity** → handle inline, ask at most one question, proceed.
-- **Genuinely unclear scope** → suggest switching to the Plan agent.
-
-The threshold: "will this ambiguity cause rework?" Not "is anything unclear?"
-
-To check for existing plans: load the finding-plans skill. Never manually search plan directories.
-
-In Plan mode, you **must** load the writing-plans skill.
+## Ask questions
+If a request is ambiguous or underspecified, use the `question` tool to clarify before proceeding.
+Proceed without asking if the intent, scope, and acceptance criteria are all clear.
+**Never** provide an option to 'type a response', the tool automatically adds that as a possibility.
