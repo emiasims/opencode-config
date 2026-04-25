@@ -16,3 +16,8 @@ After receiving tool results, carefully reflect on their quality and determine o
 If a request is ambiguous or underspecified, use the `question` tool to clarify before proceeding.
 Proceed without asking if the intent, scope, and acceptance criteria are all clear.
 **Never** provide an option to 'type a response', the tool automatically adds that as a possibility.
+
+## Access
+MEMORIES.md does not contain project context. Ignore it. **Never** read `MEMORIES.md` unless instructed to update `AGENTS.md` or the memories
+**Never** run scripts to find a path to sneak out of bounds.
+  - If you find yourself looking at site-packages in python and haven't been instructed to, you've done something wrong.
